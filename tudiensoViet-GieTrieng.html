@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Từ điển số đa phương tiện Việt – Giẻ Triêng</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (XLSX) để đọc và xuất file Excel -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <!-- Font Be Vietnam Pro hỗ trợ dấu tiếng Việt và ký tự mở rộng rõ nét -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f1f8e9',
+              100: '#e8f5e9',
+              200: '#c8e6c9',
+              300: '#a5d6a7',
+              400: '#66bb6a',
+              500: '#43a047',
+              600: '#2e7d32',
+              700: '#1b5e20',
+              800: '#144718',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #f1f8e9;
+      color: #18261a;
+      font-size: 17px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    /* Ẩn thanh cuộn ngang nhưng vẫn vuốt mượt trên điện thoại */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Hiệu ứng lật thẻ 3D cho Flashcard */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Hiệu ứng sóng ghi âm */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .recording-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+    /* Tối ưu vùng đệm an toàn cho đáy màn hình điện thoại */
+    .pb-safe-nav {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-forest-200 selection:text-forest-800">
+
+  <!-- THANH TIÊU ĐỀ TRÊN CÙNG -->
+  <header class="sticky top-0 z-30 bg-forest-600 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+          <!-- Biểu tượng cuốn sách & lá rừng -->
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold leading-tight truncate">Từ điển Việt – Giẻ Triêng</h1>
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-forest-100">
+            <span id="networkBadge" class="inline-flex items-center gap-1.5 font-medium">
+              <span id="networkDot" class="w-2.5 h-2.5 rounded-full bg-emerald-300"></span>
+              <span id="networkText">Sẵn sàng ngoại tuyến</span>
+            </span>
+            <span>•</span>
+            <span id="headerWordCount" class="font-semibold">50 từ</span>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="openAddWordModal()" class="shrink-0 bg-white text-forest-700 hover:bg-forest-50 active:scale-95 transition font-bold px-3.5 py-2.5 rounded-2xl shadow-sm flex items-center gap-1.5 text-base">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span>Thêm từ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 pb-safe-nav">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: TRA CỨU TỪ ĐIỂN                                    -->
+    <!-- ========================================================= -->
+    <section id="tabLookup" class="space-y-4">
+
+      <!-- Khung tìm kiếm & Chuyển chiều tra cứu -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-forest-200 space-y-3 relative">
+        <!-- Nút chọn chiều tra cứu -->
+        <div class="grid grid-cols-3 gap-1.5 bg-forest-100 p-1.5 rounded-2xl">
+          <button type="button" onclick="setSearchDirection('all')" id="dirBtn-all"
+            class="dir-btn py-2 px-2 rounded-xl text-sm sm:text-base font-bold transition bg-forest-600 text-white shadow-sm">
+            Việt ⇄ Giẻ Triêng
+          </button>
+          <button type="button" onclick="setSearchDirection('vi-gt')" id="dirBtn-vi-gt"
+            class="dir-btn py-2 px-2 rounded-xl text-sm sm:text-base font-semibold transition text-forest-800 hover:bg-white/60">
+            Việt → Giẻ Triêng
+          </button>
+          <button type="button" onclick="setSearchDirection('gt-vi')" id="dirBtn-gt-vi"
+            class="dir-btn py-2 px-2 rounded-xl text-sm sm:text-base font-semibold transition text-forest-800 hover:bg-white/60">
+            Giẻ Triêng → Việt
+          </button>
+        </div>
+
+        <!-- Ô nhập từ khóa lớn -->
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-forest-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="searchInput"
+            autocomplete="off"
+            placeholder="Nhập từ tiếng Việt hoặc Giẻ Triêng (vd: pap, dhac, mẹ)..."
+            class="w-full pl-12 pr-12 py-3.5 text-lg font-medium bg-forest-50/80 border-2 border-forest-200 focus:border-forest-600 focus:bg-white rounded-2xl outline-none transition placeholder:text-gray-400"
+          />
+          <button
+            type="button"
+            id="clearSearchBtn"
+            onclick="clearSearch()"
+            aria-label="Xóa từ khóa"
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-500 hover:text-gray-800">
+            <span class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center font-bold text-lg">✕</span>
+          </button>
+
+          <!-- Danh sách gợi ý tự động (Autocomplete Dropdown) -->
+          <div id="autocompleteDropdown"
+            class="hidden absolute left-0 right-0 top-full mt-2 bg-white border-2 border-forest-300 rounded-2xl shadow-xl z-20 max-h-72 overflow-y-auto divide-y divide-forest-100">
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-gray-600 flex items-center gap-1.5 px-1">
+          <svg class="w-4 h-4 text-forest-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Hỗ trợ tìm không dấu & không phân biệt hoa thường (gõ <b>pap</b> → <b>Pạp</b>, <b>dhac</b> → <b>Đhác</b>).</span>
+        </p>
+      </div>
+
+      <!-- Thanh lọc chủ đề cuộn ngang -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-sm font-bold text-forest-800 uppercase tracking-wide">Chủ đề từ vựng</span>
+          <span id="filterSummaryText" class="text-sm font-semibold text-forest-700">Hiển thị 50 từ</span>
+        </div>
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+
+      <!-- Danh sách thẻ từ vựng -->
+      <div id="wordListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Render bằng JS -->
+      </div>
+
+      <!-- Trạng thái không tìm thấy kết quả -->
+      <div id="emptySearchState" class="hidden bg-white rounded-3xl p-8 text-center border border-forest-200 shadow-sm space-y-3">
+        <div class="w-16 h-16 mx-auto rounded-full bg-forest-100 text-forest-600 flex items-center justify-center text-3xl">
+          🔍
+        </div>
+        <h3 class="text-xl font-bold text-gray-800">Không tìm thấy từ phù hợp</h3>
+        <p class="text-base text-gray-600">Bạn có thể thử từ khóa khác, chọn chủ đề "Tất cả" hoặc thêm từ mới này vào từ điển.</p>
+        <div class="pt-2 flex flex-wrap justify-center gap-3">
+          <button onclick="resetFilters()" class="px-5 py-3 rounded-2xl bg-forest-100 text-forest-800 font-bold text-base hover:bg-forest-200 transition">
+            Xem tất cả từ
+          </button>
+          <button onclick="openAddWordModalWithQuery()" class="px-5 py-3 rounded-2xl bg-forest-600 text-white font-bold text-base hover:bg-forest-700 transition">
+            + Thêm từ này vào từ điển
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: CHẾ ĐỘ HỌC TẬP (FLASHCARD & TRẮC NGHIỆM)           -->
+    <!-- ========================================================= -->
+    <section id="tabLearn" class="hidden space-y-4">
+      <!-- Chọn chế độ học -->
+      <div class="bg-white rounded-3xl p-2 shadow-sm border border-forest-200 grid grid-cols-2 gap-2">
+        <button type="button" id="learnModeFlashcardBtn" onclick="switchLearnMode('flashcard')"
+          class="py-3 px-4 rounded-2xl font-bold text-base sm:text-lg bg-forest-600 text-white shadow-sm transition flex items-center justify-center gap-2">
+          <span>🗂️</span>
+          <span>Thẻ ghi nhớ</span>
+        </button>
+        <button type="button" id="learnModeQuizBtn" onclick="switchLearnMode('quiz')"
+          class="py-3 px-4 rounded-2xl font-bold text-base sm:text-lg text-forest-800 hover:bg-forest-50 transition flex items-center justify-center gap-2">
+          <span>🎯</span>
+          <span>Trắc nghiệm</span>
+        </button>
+      </div>
+
+      <!-- Bộ lọc chủ đề học -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-forest-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
+          <label for="learnCategorySelect" class="block text-sm font-bold text-forest-800 mb-1">Chọn chủ đề luyện tập:</label>
+          <select id="learnCategorySelect" onchange="onLearnCategoryChange()"
+            class="w-full py-3 px-3.5 rounded-2xl bg-forest-50 border-2 border-forest-200 font-bold text-base text-gray-800 focus:border-forest-600 outline-none">
+          </select>
+        </div>
+        <div id="flashcardFrontControl" class="sm:w-56">
+          <label for="flashcardFrontSelect" class="block text-sm font-bold text-forest-800 mb-1">Mặt trước của thẻ:</label>
+          <select id="flashcardFrontSelect" onchange="renderFlashcard()"
+            class="w-full py-3 px-3.5 rounded-2xl bg-forest-50 border-2 border-forest-200 font-bold text-base text-gray-800 focus:border-forest-600 outline-none">
+            <option value="vi">Tiếng Việt trước</option>
+            <option value="gt">Tiếng Giẻ Triêng trước</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KHU VỰC 2A: THẺ GHI NHỚ (FLASHCARD) -->
+      <div id="flashcardSection" class="space-y-4">
+        <!-- Thanh tiến độ -->
+        <div class="bg-white rounded-2xl p-3.5 border border-forest-200 flex items-center justify-between gap-3">
+          <div class="text-sm sm:text-base font-bold text-forest-800">
+            Thẻ <span id="fcIndexDisplay">1</span> / <span id="fcTotalDisplay">10</span>
+          </div>
+          <div class="flex items-center gap-3 text-sm font-bold">
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Đã thuộc: <span id="fcMasteredCount">0</span></span>
+            <button onclick="resetMasteredProgress()" class="text-gray-500 underline hover:text-gray-800 text-xs">Đặt lại</button>
+          </div>
+        </div>
+
+        <!-- Thẻ lật 3D -->
+        <div class="perspective-1000 w-full">
+          <div id="flashcardInner" onclick="flipFlashcard()"
+            class="relative w-full min-h-[310px] sm:min-h-[340px] cursor-pointer transform-style-3d">
+
+            <!-- MẶT TRƯỚC -->
+            <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border-2 border-forest-300 shadow-md p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fcFrontBadge" class="px-3.5 py-1 rounded-full bg-forest-100 text-forest-800 text-sm font-bold">Tiếng Việt</span>
+                <span id="fcStatusBadge" class="px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-bold">Chưa thuộc</span>
+              </div>
+
+              <div class="my-auto text-center space-y-3 py-4">
+                <div id="fcFrontImageWrap" class="hidden mx-auto w-24 h-24 rounded-2xl overflow-hidden border border-forest-200 shadow-sm">
+                  <img id="fcFrontImage" src="" alt="Minh họa" class="w-full h-full object-cover" />
+                </div>
+                <p id="fcFrontWord" class="text-3xl sm:text-4xl font-extrabold text-gray-900 break-words leading-snug">Cha</p>
+                <p id="fcFrontSub" class="text-base text-forest-700 font-medium"></p>
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-forest-100">
+                <button type="button" onclick="event.stopPropagation(); playCurrentFlashcardAudio()"
+                  class="px-4 py-2.5 rounded-2xl bg-forest-100 hover:bg-forest-200 text-forest-800 font-bold text-sm sm:text-base flex items-center gap-2 transition">
+                  <span>🔊</span>
+                  <span>Nghe phát âm</span>
+                </button>
+                <span class="text-sm text-gray-500 font-medium flex items-center gap-1">
+                  <span>Chạm để lật thẻ</span>
+                  <span>↻</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- MẶT SAU -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-forest-600 text-white rounded-3xl border-2 border-forest-700 shadow-md p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fcBackBadge" class="px-3.5 py-1 rounded-full bg-white/20 text-white text-sm font-bold">Tiếng Giẻ Triêng</span>
+                <span id="fcCategoryLabel" class="px-3 py-1 rounded-full bg-forest-800/60 text-forest-100 text-xs font-bold">Gia đình</span>
+              </div>
+
+              <div class="my-auto text-center space-y-2 py-4">
+                <p id="fcBackWord" class="text-3xl sm:text-4xl font-extrabold text-white break-words leading-snug">Pạp</p>
+                <p id="fcBackSub" class="text-lg text-forest-100 font-medium">Nghĩa: Cha</p>
+                <p id="fcBackNote" class="text-sm text-forest-200 italic"></p>
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-white/20">
+                <button type="button" onclick="event.stopPropagation(); playCurrentFlashcardAudio()"
+                  class="px-4 py-2.5 rounded-2xl bg-white text-forest-700 hover:bg-forest-50 font-bold text-sm sm:text-base flex items-center gap-2 transition">
+                  <span>🔊</span>
+                  <span>Nghe phát âm</span>
+                </button>
+                <span class="text-sm text-forest-100 font-medium">Chạm để lật lại ↺</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Nút điều hướng & Đánh dấu mức độ thuộc -->
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="markFlashcard(false)"
+            class="py-3.5 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-base flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>🔄</span>
+            <span>Cần ôn lại</span>
+          </button>
+          <button type="button" onclick="markFlashcard(true)"
+            class="py-3.5 px-4 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+            <span>✅</span>
+            <span>Đã thuộc từ này</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" onclick="prevFlashcard()"
+            class="flex-1 py-3 px-4 rounded-2xl bg-white border border-forest-200 hover:bg-forest-50 text-forest-800 font-bold text-base transition">
+            ← Thẻ trước
+          </button>
+          <button type="button" onclick="nextFlashcard()"
+            class="flex-1 py-3 px-4 rounded-2xl bg-white border border-forest-200 hover:bg-forest-50 text-forest-800 font-bold text-base transition">
+            Thẻ tiếp theo →
+          </button>
+        </div>
+      </div>
+
+      <!-- KHU VỰC 2B: TRẮC NGHIỆM NHỎ (QUIZ) -->
+      <div id="quizSection" class="hidden space-y-4">
+        <div id="quizActiveCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-forest-200 space-y-5">
+          <div class="flex items-center justify-between border-b border-forest-100 pb-3">
+            <span class="text-base font-bold text-forest-800">Câu <span id="quizCurrentNum">1</span> / <span id="quizTotalNum">10</span></span>
+            <span class="px-3.5 py-1 rounded-full bg-forest-100 text-forest-800 font-extrabold text-base">Điểm: <span id="quizScoreNum">0</span></span>
+          </div>
+
+          <div class="text-center space-y-2 py-2">
+            <p id="quizPromptLabel" class="text-sm font-bold uppercase tracking-wider text-forest-600">Từ tiếng Giẻ Triêng tương ứng là gì?</p>
+            <h3 id="quizQuestionWord" class="text-3xl sm:text-4xl font-extrabold text-gray-900">Cha</h3>
+            <div class="pt-1">
+              <button type="button" id="quizAudioBtn" onclick="playQuizQuestionAudio()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-forest-50 text-forest-700 border border-forest-200 text-sm font-bold hover:bg-forest-100">
+                <span>🔊</span>
+                <span>Nghe gợi ý âm thanh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Đáp án -->
+          <div id="quizOptionsContainer" class="grid grid-cols-1 gap-3">
+            <!-- Render bằng JS -->
+          </div>
+
+          <!-- Phản hồi & Nút câu tiếp theo -->
+          <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 text-base font-bold flex items-center justify-between gap-3">
+            <span id="quizFeedbackText"></span>
+            <button type="button" onclick="nextQuizQuestion()"
+              class="shrink-0 px-5 py-2.5 rounded-xl bg-forest-600 text-white font-bold hover:bg-forest-700 transition">
+              Tiếp theo →
+            </button>
+          </div>
+        </div>
+
+        <!-- Màn hình tổng kết điểm Quiz -->
+        <div id="quizSummaryCard" class="hidden bg-white rounded-3xl p-6 sm:p-8 text-center shadow-sm border border-forest-200 space-y-4">
+          <div class="w-20 h-20 mx-auto rounded-full bg-forest-100 text-forest-700 flex items-center justify-center text-4xl">
+            🏆
+          </div>
+          <h3 class="text-2xl font-extrabold text-gray-900">Hoàn thành bài trắc nghiệm!</h3>
+          <p class="text-lg text-gray-700">Bạn trả lời đúng <span id="quizFinalScore" class="font-extrabold text-forest-600 text-2xl">8/10</span> câu hỏi.</p>
+          <p id="quizFinalMessage" class="text-base text-gray-600"></p>
+          <div class="pt-2">
+            <button type="button" onclick="startQuiz()"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-lg shadow-sm transition">
+              🔄 Làm bài trắc nghiệm mới
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: QUẢN LÝ DỮ LIỆU, EXCEL & CÀI ĐẶT                   -->
+    <!-- ========================================================= -->
+    <section id="tabData" class="hidden space-y-4">
+      <!-- Thống kê nhanh -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-forest-200 space-y-3">
+        <h2 class="text-xl font-extrabold text-forest-800 flex items-center gap-2">
+          <span>📊</span>
+          <span>Tổng quan kho từ điển</span>
+        </h2>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-forest-50 p-3 rounded-2xl border border-forest-100">
+            <div id="statTotalWords" class="text-2xl font-extrabold text-forest-700">50</div>
+            <div class="text-xs sm:text-sm font-semibold text-gray-600">Tổng số từ</div>
+          </div>
+          <div class="bg-forest-50 p-3 rounded-2xl border border-forest-100">
+            <div id="statAudioCount" class="text-2xl font-extrabold text-forest-700">0</div>
+            <div class="text-xs sm:text-sm font-semibold text-gray-600">Có ghi âm</div>
+          </div>
+          <div class="bg-forest-50 p-3 rounded-2xl border border-forest-100">
+            <div id="statImageCount" class="text-2xl font-extrabold text-forest-700">0</div>
+            <div class="text-xs sm:text-sm font-semibold text-gray-600">Có hình ảnh</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Xuất dữ liệu Excel / CSV -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-forest-200 space-y-3">
+        <h2 class="text-xl font-extrabold text-forest-800 flex items-center gap-2">
+          <span>📤</span>
+          <span>Xuất dữ liệu từ điển</span>
+        </h2>
+        <p class="text-base text-gray-600">Tải toàn bộ danh sách từ vựng (STT, Chủ đề, Tiếng Việt, Tiếng Giẻ Triêng, Ghi chú phát âm) về máy để lưu trữ hoặc in ấn.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button type="button" onclick="exportToExcel()"
+            class="py-3.5 px-4 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-sm transition">
+            <span>📗</span>
+            <span>Xuất file Excel (.xlsx)</span>
+          </button>
+          <button type="button" onclick="exportToCSV()"
+            class="py-3.5 px-4 rounded-2xl bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold text-base flex items-center justify-center gap-2 transition">
+            <span>📄</span>
+            <span>Xuất file CSV (Offline)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Nhập dữ liệu từ Excel / CSV -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-forest-200 space-y-3">
+        <h2 class="text-xl font-extrabold text-forest-800 flex items-center gap-2">
+          <span>📥</span>
+          <span>Nhập dữ liệu từ Excel / CSV</span>
+        </h2>
+        <p class="text-base text-gray-600">Hỗ trợ file phiếu phỏng vấn từ vựng Việt – Giẻ Triêng (<code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>). Tự động nhận diện các cột <b>Chủ đề</b>, <b>Tiếng Việt</b>, <b>Tiếng Giẻ Triêng</b>, <b>Ghi chú phát âm</b>.</p>
+
+        <div class="bg-forest-50 p-3.5 rounded-2xl border border-forest-200 space-y-2">
+          <label class="block text-sm font-bold text-forest-800">Chế độ nhập dữ liệu:</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <label class="flex items-center gap-2 text-base font-medium cursor-pointer">
+              <input type="radio" name="importMode" value="merge" checked class="w-5 h-5 accent-forest-600" />
+              <span>Thêm vào từ điển hiện tại</span>
+            </label>
+            <label class="flex items-center gap-2 text-base font-medium cursor-pointer">
+              <input type="radio" name="importMode" value="replace" class="w-5 h-5 accent-forest-600" />
+              <span>Thay thế toàn bộ</span>
+            </label>
+          </div>
+        </div>
+
+        <label class="w-full py-4 px-4 rounded-2xl border-2 border-dashed border-forest-400 bg-forest-50/60 hover:bg-forest-100 text-forest-800 font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition">
+          <span>📂</span>
+          <span>Chọn tệp Excel (.xlsx) hoặc CSV từ thiết bị</span>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleImportFile(event)" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Nguyên tắc dữ liệu bản địa & Khôi phục dữ liệu gốc -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-forest-200 space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-1.5">
+          <h3 class="text-base font-extrabold text-amber-900 flex items-center gap-1.5">
+            <span>🛡️</span>
+            <span>Cam kết bảo tồn ngôn ngữ Giẻ Triêng</span>
+          </h3>
+          <p class="text-sm sm:text-base text-amber-900/90">
+            Toàn bộ từ vựng tiếng Giẻ Triêng trong ứng dụng được giữ nguyên chính xác từ phiếu điều tra thực địa. Trí tuệ nhân tạo (AI) chỉ hỗ trợ phân loại chủ đề và gợi ý câu ví dụ tiếng Việt, tuyệt đối không tự tạo từ hay bịa cách phát âm tiếng Giẻ Triêng.
+          </p>
+        </div>
+
+        <div class="pt-1 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-gray-900">Khôi phục dữ liệu gốc</h3>
+            <p class="text-sm text-gray-600">Đưa từ điển trở về 50 từ vựng chuẩn ban đầu.</p>
+          </div>
+          <button type="button" onclick="confirmResetDefaultData()"
+            class="shrink-0 py-3 px-4 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-base transition">
+            ↺ Khôi phục 50 từ gốc
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG (BOTTOM NAVIGATION) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-forest-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] bottom-nav-safe">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 h-18">
+      <button type="button" onclick="switchTab('lookup')" id="navBtn-lookup"
+        class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-forest-600 font-extrabold transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+        <span class="text-sm">Tra cứu</span>
+      </button>
+
+      <button type="button" onclick="switchTab('learn')" id="navBtn-learn"
+        class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-forest-600 font-semibold transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
+        </svg>
+        <span class="text-sm">Học tập</span>
+      </button>
+
+      <button type="button" onclick="switchTab('data')" id="navBtn-data"
+        class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-forest-600 font-semibold transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+        </svg>
+        <span class="text-sm">Dữ liệu & Excel</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: THẺ CHI TIẾT TỪ VỰNG & ĐA PHƯƠNG TIỆN            -->
+  <!-- ========================================================= -->
+  <div id="wordDetailModal" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 bg-forest-600 text-white flex items-center justify-between">
+        <span id="detailCategoryBadge" class="px-3.5 py-1 rounded-full bg-white/20 text-white text-sm font-bold">Gia đình</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openEditCurrentWord()" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center gap-1 transition">
+            <span>✏️</span>
+            <span>Sửa</span>
+          </button>
+          <button type="button" onclick="confirmDeleteCurrentWord()" class="px-3.5 py-1.5 rounded-xl bg-red-500/80 hover:bg-red-600 text-white font-bold text-sm flex items-center gap-1 transition">
+            <span>🗑️</span>
+            <span>Xóa</span>
+          </button>
+          <button type="button" onclick="closeWordDetailModal()" aria-label="Đóng" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-lg ml-1">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Nội dung cuộn của Thẻ chi tiết -->
+      <div class="p-5 overflow-y-auto space-y-5">
+
+        <!-- Hình ảnh minh họa & Mục từ song ngữ -->
+        <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start bg-forest-50 p-4 rounded-3xl border border-forest-200">
+          <!-- Khung ảnh minh họa -->
+          <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-2xl bg-white border-2 border-forest-200 overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
+            <img id="detailImage" src="" alt="Hình minh họa" class="hidden w-full h-full object-cover" />
+            <div id="detailSvgFallback" class="w-full h-full flex items-center justify-center p-3"></div>
+          </div>
+
+          <!-- Nội dung từ vựng -->
+          <div class="flex-1 text-center sm:text-left space-y-2 min-w-0 w-full">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Tiếng Giẻ Triêng (Bản địa)</span>
+              <h2 id="detailGieTrieng" class="text-3xl sm:text-4xl font-extrabold text-forest-800 break-words leading-tight">Pạp</h2>
+            </div>
+            <div class="pt-1 border-t border-forest-200">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Nghĩa tiếng Việt</span>
+              <p id="detailVietnamese" class="text-2xl font-bold text-gray-900 break-words">Cha</p>
+            </div>
+            <div id="detailNoteWrap" class="pt-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Ghi chú phát âm / Nghĩa khác</span>
+              <p id="detailNote" class="text-base text-gray-700 italic">Chưa có ghi chú thêm</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHẦN ÂM THANH PHÁT ÂM -->
+        <div class="bg-white rounded-3xl p-4 border-2 border-forest-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-forest-800 flex items-center gap-2">
+              <span>🔊</span>
+              <span>Phát âm bản địa</span>
+            </h3>
+            <span id="audioStatusTag" class="text-xs font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">Chưa có bản thu</span>
+          </div>
+
+          <!-- Trình phát khi đã có âm thanh đính kèm -->
+          <div id="hasAudioBox" class="hidden space-y-3 bg-forest-50 p-3.5 rounded-2xl border border-forest-200">
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="playDetailAttachedAudio()"
+                class="w-12 h-12 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white flex items-center justify-center text-xl shadow-sm shrink-0 active:scale-95 transition">
+                ▶
+              </button>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-forest-900 text-base truncate">Bản ghi âm tiếng Giẻ Triêng</p>
+                <p id="attachedAudioMeta" class="text-xs text-forest-700">Đã lưu ngoại tuyến trên thiết bị</p>
+              </div>
+              <button type="button" onclick="deleteAttachedAudio()"
+                class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 font-bold text-sm">
+                Xóa âm
+              </button>
+            </div>
+            <audio id="detailAudioPlayer" controls class="w-full h-10"></audio>
+          </div>
+
+          <!-- Thông báo khi chưa có âm thanh bản địa -->
+          <div id="noAudioBox" class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+            <p class="text-sm sm:text-base font-semibold text-amber-900">
+              Chưa có bản ghi âm bản địa — Bấm <b>Ghi âm</b> bên dưới để thu giọng đọc chuẩn của người Giẻ Triêng.
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-amber-200/70">
+              <button type="button" onclick="speakFallbackTTS()"
+                class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-sm flex items-center gap-1.5 transition">
+                <span>🗣️</span>
+                <span>Đọc tham khảo từ tiếng Việt (TTS)</span>
+              </button>
+              <span class="text-xs text-amber-800 italic">*Chỉ là giọng máy tham khảo, không thay thế giọng bản địa.</span>
+            </div>
+          </div>
+
+          <!-- Bộ công cụ Ghi âm trực tiếp & Tải file âm thanh -->
+          <div class="pt-2 border-t border-gray-100 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Nút Ghi âm trực tiếp -->
+              <button type="button" id="recordToggleBtn" onclick="toggleAudioRecording()"
+                class="py-3 px-4 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-sm transition">
+                <span id="recordBtnIcon" class="w-3.5 h-3.5 rounded-full bg-red-400"></span>
+                <span id="recordBtnLabel">Ghi âm giọng đọc</span>
+              </button>
+
+              <!-- Nút Gắn file âm thanh có sẵn -->
+              <label class="py-3 px-4 rounded-2xl bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition">
+                <span>📎</span>
+                <span>Gắn file âm thanh</span>
+                <input type="file" id="audioUploadInput" accept="audio/*,.mp3,.wav,.m4a,.ogg" onchange="handleAudioFileUpload(event)" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Khu vực xem trước bản ghi âm vừa thu -->
+            <div id="recordingPreviewBox" class="hidden bg-red-50 border border-red-200 rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-red-800">Bản thu mới (<span id="recordedDurationText">00:00</span>)</span>
+                <button type="button" onclick="discardRecordedPreview()" class="text-xs font-bold text-gray-600 underline">Hủy bản thu</button>
+              </div>
+              <audio id="recordedPreviewPlayer" controls class="w-full h-10"></audio>
+              <button type="button" onclick="saveRecordedAudioToWord()"
+                class="w-full py-2.5 px-4 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-base shadow-sm">
+                💾 Lưu bản ghi âm này vào từ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHẦN GẮN ẢNH MINH HỌA -->
+        <div class="bg-white rounded-3xl p-4 border-2 border-forest-200 space-y-3">
+          <h3 class="text-lg font-extrabold text-forest-800 flex items-center gap-2">
+            <span>🖼️</span>
+            <span>Hình ảnh minh họa</span>
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="py-3 px-3 rounded-2xl bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 cursor-pointer text-center transition">
+              <span>📷</span>
+              <span>Chụp / Chọn ảnh</span>
+              <input type="file" id="imageUploadInput" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+            </label>
+            <button type="button" id="removeImageBtn" onclick="removeWordImage()"
+              class="py-3 px-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition">
+              <span>🧹</span>
+              <span>Xóa ảnh gắn</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PHẦN TRỢ LÝ AI: GỢI Ý CÂU VÍ DỤ TIẾNG VIỆT -->
+        <div class="bg-white rounded-3xl p-4 border-2 border-forest-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-forest-800 flex items-center gap-2">
+              <span>✨</span>
+              <span>Trợ lý AI luyện đặt câu</span>
+            </h3>
+            <button type="button" id="aiExampleBtn" onclick="generateAIExamplesForDetail()"
+              class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm flex items-center gap-1.5 shadow-xs transition">
+              <span>🤖</span>
+              <span>AI gợi ý câu ví dụ tiếng Việt</span>
+            </button>
+          </div>
+
+          <p class="text-xs sm:text-sm text-gray-600 bg-forest-50 p-2.5 rounded-xl border border-forest-100">
+            <b>Nguyên tắc:</b> AI chỉ gợi ý 2 câu giao tiếp tiếng Việt gần gũi để bạn làm mẫu hỏi người bản địa. AI <b>không</b> tự dịch sang tiếng Giẻ Triêng.
+          </p>
+
+          <div id="aiExampleResultBox" class="hidden space-y-2.5 bg-forest-50/70 p-3.5 rounded-2xl border border-forest-200">
+            <div id="aiExampleList" class="space-y-2 text-base text-gray-800"></div>
+          </div>
+
+          <!-- Khung ghi câu ví dụ thực địa do người dùng tự nhập -->
+          <div class="space-y-1.5 pt-1">
+            <label for="detailFieldSentence" class="block text-sm font-bold text-forest-800">
+              Ghi chép câu ví dụ thực tế (Việt – Giẻ Triêng do bạn sưu tầm):
+            </label>
+            <textarea id="detailFieldSentence" rows="2"
+              placeholder="Ví dụ: Cha đi rẫy -> ... (nhập câu hỏi được từ người bản địa)"
+              class="w-full p-3 rounded-2xl bg-forest-50 border border-forest-200 focus:border-forest-600 focus:bg-white text-base outline-none"></textarea>
+            <div class="flex justify-end">
+              <button type="button" onclick="saveFieldSentence()"
+                class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm">
+                Lưu ghi chép câu
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: THÊM / SỬA TỪ VỰNG                               -->
+  <!-- ========================================================= -->
+  <div id="wordFormModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-forest-600 text-white flex items-center justify-between">
+        <h3 id="wordFormTitle" class="text-xl font-extrabold">Thêm từ vựng mới</h3>
+        <button type="button" onclick="closeWordFormModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-lg">
+          ✕
+        </button>
+      </div>
+
+      <form id="wordForm" onsubmit="submitWordForm(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="formWordId" />
+
+        <!-- Tiếng Việt -->
+        <div>
+          <label for="formVietnamese" class="block text-base font-bold text-gray-800 mb-1">
+            Từ tiếng Việt <span class="text-red-600">*</span>
+          </label>
+          <input type="text" id="formVietnamese" required placeholder="Nhập từ tiếng Việt..."
+            class="w-full px-4 py-3 text-lg rounded-2xl bg-forest-50 border-2 border-forest-200 focus:border-forest-600 focus:bg-white outline-none" />
+        </div>
+
+        <!-- Tiếng Giẻ Triêng -->
+        <div>
+          <label for="formGieTrieng" class="block text-base font-bold text-gray-800 mb-1">
+            Từ tiếng Giẻ Triêng (từ phiếu phỏng vấn) <span class="text-red-600">*</span>
+          </label>
+          <input type="text" id="formGieTrieng" required placeholder="Nhập chính xác cách viết bản địa..."
+            class="w-full px-4 py-3 text-lg font-bold text-forest-800 rounded-2xl bg-forest-50 border-2 border-forest-200 focus:border-forest-600 focus:bg-white outline-none" />
+        </div>
+
+        <!-- Chủ đề + Nút AI phân loại chủ đề -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="formCategory" class="block text-base font-bold text-gray-800">
+              Chủ đề <span class="text-red-600">*</span>
+            </label>
+            <button type="button" id="aiClassifyBtn" onclick="suggestCategoryWithAI()"
+              class="px-3 py-1.5 rounded-xl bg-forest-100 hover:bg-forest-200 text-forest-800 font-bold text-xs sm:text-sm flex items-center gap-1 transition">
+              <span>🤖</span>
+              <span>AI phân loại chủ đề</span>
+            </button>
+          </div>
+          <input type="text" id="formCategory" list="categoryDatalist" required placeholder="Chọn hoặc nhập tên chủ đề..."
+            class="w-full px-4 py-3 text-lg rounded-2xl bg-forest-50 border-2 border-forest-200 focus:border-forest-600 focus:bg-white outline-none" />
+          <datalist id="categoryDatalist"></datalist>
+          <p id="aiCategoryHint" class="hidden text-xs sm:text-sm text-forest-700 font-semibold mt-1"></p>
+        </div>
+
+        <!-- Ghi chú phát âm / Nghĩa khác -->
+        <div>
+          <label for="formNote" class="block text-base font-bold text-gray-800 mb-1">
+            Ghi chú phát âm / Nghĩa khác
+          </label>
+          <textarea id="formNote" rows="2" placeholder="Ví dụ: nhấn âm cuối, ngữ cảnh sử dụng..."
+            class="w-full px-4 py-3 text-base rounded-2xl bg-forest-50 border-2 border-forest-200 focus:border-forest-600 focus:bg-white outline-none"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-3">
+          <button type="button" onclick="closeWordFormModal()"
+            class="flex-1 py-3.5 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-base">
+            Hủy
+          </button>
+          <button type="submit"
+            class="flex-1 py-3.5 px-4 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-base shadow-sm">
+            💾 Lưu từ vựng
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: HỘP THOẠI XÁC NHẬN TÙY CHỈNH (THAY CONFIRM)      -->
+  <!-- ========================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+      <h3 id="confirmModalTitle" class="text-xl font-extrabold text-gray-900">Xác nhận thao tác</h3>
+      <p id="confirmModalMessage" class="text-base text-gray-700"></p>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="closeConfirmModal()"
+          class="flex-1 py-3 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-base">
+          Hủy bỏ
+        </button>
+        <button type="button" id="confirmModalActionBtn"
+          class="flex-1 py-3 px-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-base">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THÔNG BÁO TOAST NỔI -->
+  <div id="toastContainer" class="fixed top-20 inset-x-0 z-50 flex flex-col items-center pointer-events-none px-4 space-y-2"></div>
+
+  <script>
+    /* =====================================================================
+       1. DỮ LIỆU KHỞI TẠO MẶC ĐỊNH (50 TỪ VỰNG CHÍNH XÁC TỪ PHIẾU EXCEL)
+       ===================================================================== */
+    const DEFAULT_WORDS = [
+      { id: 1, category: "Gia đình", vi: "Cha", gt: "Pạp", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 2, category: "Gia đình", vi: "mẹ", gt: "Nin", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 3, category: "Gia đình", vi: "ông", gt: "Pộ", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 4, category: "Gia đình", vi: "bà", gt: "Dặ", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 5, category: "Gia đình", vi: "anh", gt: "Nóh clo", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 6, category: "Gia đình", vi: "chị", gt: "Nọh trhê", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 7, category: "Gia đình", vi: "em", gt: "Óh / mọ (gái) / tzụ (trai)", note: "Óh (chung), mọ (em gái), tzụ (em trai)", sentence: "", audioData: null, imageData: null },
+      { id: 8, category: "Gia đình", vi: "con", gt: "Con", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 9, category: "Gia đình", vi: "vợ", gt: "Trê", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 10, category: "Gia đình", vi: "chồng", gt: "Clo", note: "", sentence: "", audioData: null, imageData: null },
+
+      { id: 11, category: "Con người", vi: "Đầu", gt: "Câl", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 12, category: "Con người", vi: "tóc", gt: "Xóc", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 13, category: "Con người", vi: "mắt", gt: "Mắt", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 14, category: "Con người", vi: "tai", gt: "Pất", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 15, category: "Con người", vi: "mũi", gt: "Múh", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 16, category: "Con người", vi: "miệng", gt: "Pâr", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 17, category: "Con người", vi: "tay", gt: "Ti", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 18, category: "Con người", vi: "chân", gt: "Zhôông", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 19, category: "Con người", vi: "bụng", gt: "Clác", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 20, category: "Con người", vi: "lưng", gt: "Khiêng rong", note: "", sentence: "", audioData: null, imageData: null },
+
+      { id: 21, category: "Thiên nhiên", vi: "Trời", gt: "Plêng", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 22, category: "Thiên nhiên", vi: "đất", gt: "Néh", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 23, category: "Thiên nhiên", vi: "nước", gt: "Đhác", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 24, category: "Thiên nhiên", vi: "lửa", gt: "Un", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 25, category: "Thiên nhiên", vi: "núi", gt: "Pêng", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 26, category: "Thiên nhiên", vi: "rừng", gt: "Nhrâng", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 27, category: "Thiên nhiên", vi: "suối", gt: "Noong đhác", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 28, category: "Thiên nhiên", vi: "sông", gt: "Noong đhác míh", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 29, category: "Thiên nhiên", vi: "mưa", gt: "Chzênh", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 30, category: "Thiên nhiên", vi: "gió", gt: "Cial", note: "", sentence: "", audioData: null, imageData: null },
+
+      { id: 31, category: "Động vật", vi: "Trâu", gt: "Piêu", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 32, category: "Động vật", vi: "bò", gt: "Cróc", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 33, category: "Động vật", vi: "lợn", gt: "Ốôc", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 34, category: "Động vật", vi: "gà", gt: "iêl", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 35, category: "Động vật", vi: "vịt", gt: "Vịt", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 36, category: "Động vật", vi: "chó", gt: "Cho", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 37, category: "Động vật", vi: "mèo", gt: "Mèo", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 38, category: "Động vật", vi: "voi", gt: "Roáh", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 39, category: "Động vật", vi: "khỉ", gt: "Tzóc", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 40, category: "Động vật", vi: "cá", gt: "Ca", note: "", sentence: "", audioData: null, imageData: null },
+
+      { id: 41, category: "Trường học", vi: "Trường", gt: "Trường", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 42, category: "Trường học", vi: "lớp", gt: "Lớp", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 43, category: "Trường học", vi: "thầy", gt: "Thầy", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 44, category: "Trường học", vi: "cô", gt: "Cô", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 45, category: "Trường học", vi: "học sinh", gt: "Học sinh", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 46, category: "Trường học", vi: "sách", gt: "Lha", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 47, category: "Trường học", vi: "vở", gt: "Lha", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 48, category: "Trường học", vi: "bút", gt: "Bút", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 49, category: "Trường học", vi: "bàn", gt: "Bàn", note: "", sentence: "", audioData: null, imageData: null },
+      { id: 50, category: "Trường học", vi: "ghế", gt: "Ghế", note: "", sentence: "", audioData: null, imageData: null }
+    ];
+
+    /* =====================================================================
+       2. TRẠNG THÁI ỨNG DỤNG & INDEXEDDB OFFLINE STORAGE
+       ===================================================================== */
+    const DB_NAME = 'VietGieTriengDictDB';
+    const DB_VERSION = 1;
+    const STORE_WORDS = 'words';
+    const STORAGE_MASTERED_KEY = 'vgt_mastered_ids_v1';
+
+    let db = null;
+    let wordsList = [];
+    let currentTab = 'lookup';
+    let searchDirection = 'all'; // 'all' | 'vi-gt' | 'gt-vi'
+    let selectedCategory = 'Tất cả';
+    let searchQuery = '';
+    let activeDetailWordId = null;
+
+    // Trạng thái ghi âm
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recordingTimer = null;
+    let recordingSeconds = 0;
+    let pendingRecordedBase64 = null;
+
+    // Trạng thái học tập
+    let masteredIds = new Set(JSON.parse(localStorage.getItem(STORAGE_MASTERED_KEY) || '[]'));
+    let fcDeck = [];
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    let quizQuestions = [];
+    let quizCurrentIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    // Khởi tạo IndexedDB
+    function initIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_WORDS)) {
+            database.createObjectStore(STORE_WORDS, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        request.onerror = (e) => {
+          console.error('Lỗi IndexedDB:', e);
+          reject(e);
+        };
+      });
+    }
+
+    function dbGetAllWords() {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve([]);
+        const tx = db.transaction(STORE_WORDS, 'readonly');
+        const store = tx.objectStore(STORE_WORDS);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPutWord(wordObj) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve(wordObj);
+        const tx = db.transaction(STORE_WORDS, 'readwrite');
+        const store = tx.objectStore(STORE_WORDS);
+        const req = store.put(wordObj);
+        req.onsuccess = () => resolve(wordObj);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDeleteWord(id) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve();
+        const tx = db.transaction(STORE_WORDS, 'readwrite');
+        const store = tx.objectStore(STORE_WORDS);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbReplaceAllWords(newWords) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve();
+        const tx = db.transaction(STORE_WORDS, 'readwrite');
+        const store = tx.objectStore(STORE_WORDS);
+        store.clear();
+        newWords.forEach((w) => store.put(w));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    /* =====================================================================
+       3. HÀM CHUẨN HÓA CHUỖI KHÔNG DẤU & KHÔNG HOA THƯỜNG
+       ===================================================================== */
+    function normalizeText(str) {
+      if (!str) return '';
+      return String(str)
+        .toLowerCase()
+        .replace(/đ/g, 'd')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /* =====================================================================
+       4. KHỞI ĐỘNG ỨNG DỤNG
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', async () => {
+      updateNetworkStatus();
+      window.addEventListener('online', updateNetworkStatus);
+      window.addEventListener('offline', updateNetworkStatus);
+
+      try {
+        await initIndexedDB();
+        const stored = await dbGetAllWords();
+        if (stored.length === 0) {
+          wordsList = JSON.parse(JSON.stringify(DEFAULT_WORDS));
+          await dbReplaceAllWords(wordsList);
+        } else {
+          wordsList = stored.sort((a, b) => a.id - b.id);
+        }
+      } catch (err) {
+        wordsList = JSON.parse(JSON.stringify(DEFAULT_WORDS));
+        showToast('Đang chạy ở chế độ bộ nhớ tạm.', 'warning');
+      }
+
+      setupSearchListeners();
+      refreshAllViews();
+    });
+
+    function updateNetworkStatus() {
+      const dot = document.getElementById('networkDot');
+      const text = document.getElementById('networkText');
+      if (navigator.onLine) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-300';
+        text.textContent = 'Trực tuyến • Đã lưu offline';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300';
+        text.textContent = 'Đang ngoại tuyến (Offline)';
+      }
+    }
+
+    function refreshAllViews() {
+      updateStatsUI();
+      renderCategoryChips();
+      renderWordList();
+      populateLearnCategories();
+      if (currentTab === 'learn') {
+        initFlashcardDeck();
+      }
+    }
+
+    /* =====================================================================
+       5. ĐIỀU HƯỚNG TAB & THỐNG KÊ
+       ===================================================================== */
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.getElementById('tabLookup').classList.toggle('hidden', tabName !== 'lookup');
+      document.getElementById('tabLearn').classList.toggle('hidden', tabName !== 'learn');
+      document.getElementById('tabData').classList.toggle('hidden', tabName !== 'data');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.remove('text-forest-600', 'font-extrabold');
+        btn.classList.add('text-gray-500', 'font-semibold');
+      });
+      const activeBtn = document.getElementById(`navBtn-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-gray-500', 'font-semibold');
+        activeBtn.classList.add('text-forest-600', 'font-extrabold');
+      }
+
+      if (tabName === 'learn') {
+        populateLearnCategories();
+        initFlashcardDeck();
+      } else if (tabName === 'data') {
+        updateStatsUI();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStatsUI() {
+      const total = wordsList.length;
+      const audioCount = wordsList.filter((w) => !!w.audioData).length;
+      const imageCount = wordsList.filter((w) => !!w.imageData).length;
+
+      document.getElementById('headerWordCount').textContent = `${total} từ`;
+      document.getElementById('statTotalWords').textContent = total;
+      document.getElementById('statAudioCount').textContent = audioCount;
+      document.getElementById('statImageCount').textContent = imageCount;
+    }
+
+    /* =====================================================================
+       6. TRA CỨU HAI CHIỀU, GỢI Ý TỰ ĐỘNG & LỌC CHỦ ĐỀ
+       ===================================================================== */
+    function setSearchDirection(dir) {
+      searchDirection = dir;
+      document.querySelectorAll('.dir-btn').forEach((btn) => {
+        btn.className = 'dir-btn py-2 px-2 rounded-xl text-sm sm:text-base font-semibold transition text-forest-800 hover:bg-white/60';
+      });
+      const active = document.getElementById(`dirBtn-${dir}`);
+      if (active) {
+        active.className = 'dir-btn py-2 px-2 rounded-xl text-sm sm:text-base font-bold transition bg-forest-600 text-white shadow-sm';
+      }
+      renderWordList();
+      updateAutocomplete();
+    }
+
+    function setupSearchListeners() {
+      const input = document.getElementById('searchInput');
+      const dropdown = document.getElementById('autocompleteDropdown');
+
+      input.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+        renderWordList();
+        updateAutocomplete();
+      });
+
+      input.addEventListener('focus', () => {
+        if (searchQuery.trim()) updateAutocomplete();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('autocompleteDropdown').classList.add('hidden');
+      renderWordList();
+      input.focus();
+    }
+
+    function resetFilters() {
+      selectedCategory = 'Tất cả';
+      clearSearch();
+      renderCategoryChips();
+      renderWordList();
+    }
+
+    function matchWordQuery(word, normQ) {
+      if (!normQ) return true;
+      const normVi = normalizeText(word.vi);
+      const normGt = normalizeText(word.gt);
+      const normNote = normalizeText(word.note || '');
+
+      if (searchDirection === 'vi-gt') {
+        return normVi.includes(normQ);
+      } else if (searchDirection === 'gt-vi') {
+        return normGt.includes(normQ);
+      } else {
+        return normVi.includes(normQ) || normGt.includes(normQ) || normNote.includes(normQ);
+      }
+    }
+
+    function updateAutocomplete() {
+      const dropdown = document.getElementById('autocompleteDropdown');
+      const normQ = normalizeText(searchQuery);
+
+      if (!normQ) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matches = wordsList.filter((w) => matchWordQuery(w, normQ)).slice(0, 8);
+      if (matches.length === 0) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      dropdown.innerHTML = matches.map((w) => `
+        <button type="button" onclick="selectAutocompleteWord(${w.id})"
+          class="w-full text-left px-4 py-3 hover:bg-forest-50 active:bg-forest-100 flex items-center justify-between gap-3 transition">
+          <div class="min-w-0">
+            <span class="font-extrabold text-forest-800 text-lg">${escapeHTML(w.gt)}</span>
+            <span class="mx-2 text-gray-400">⇄</span>
+            <span class="font-semibold text-gray-900 text-base">${escapeHTML(w.vi)}</span>
+          </div>
+          <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-forest-100 text-forest-800">${escapeHTML(w.category)}</span>
+        </button>
+      `).join('');
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function selectAutocompleteWord(id) {
+      document.getElementById('autocompleteDropdown').classList.add('hidden');
+      openWordDetailModal(id);
+    }
+
+    function getUniqueCategories() {
+      const cats = new Set(['Gia đình', 'Con người', 'Thiên nhiên', 'Động vật', 'Trường học']);
+      wordsList.forEach((w) => {
+        if (w.category && w.category.trim()) cats.add(w.category.trim());
+      });
+      return Array.from(cats);
+    }
+
+    function renderCategoryChips() {
+      const container = document.getElementById('categoryChips');
+      const categories = ['Tất cả', ...getUniqueCategories()];
+
+      container.innerHTML = categories.map((cat) => {
+        const count = cat === 'Tất cả'
+          ? wordsList.length
+          : wordsList.filter((w) => w.category === cat).length;
+        const isActive = selectedCategory === cat;
+        const cls = isActive
+          ? 'bg-forest-600 text-white border-forest-600 shadow-xs font-bold'
+          : 'bg-white text-forest-900 border-forest-200 hover:bg-forest-50 font-semibold';
+
+        return `
+          <button type="button" onclick="selectCategory('${escapeAttr(cat)}')"
+            class="shrink-0 px-4 py-2.5 rounded-2xl border text-sm sm:text-base transition flex items-center gap-1.5 ${cls}">
+            <span>${escapeHTML(cat)}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-forest-100 text-forest-800'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryChips();
+      renderWordList();
+    }
+
+    function renderWordList() {
+      const container = document.getElementById('wordListContainer');
+      const emptyState = document.getElementById('emptySearchState');
+      const normQ = normalizeText(searchQuery);
+
+      const filtered = wordsList.filter((w) => {
+        const catOk = selectedCategory === 'Tất cả' || w.category === selectedCategory;
+        const queryOk = matchWordQuery(w, normQ);
+        return catOk && queryOk;
+      });
+
+      document.getElementById('filterSummaryText').textContent = `Hiển thị ${filtered.length} từ`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map((w) => {
+        const hasAudio = !!w.audioData;
+        const hasImage = !!w.imageData;
+
+        return `
+          <article onclick="openWordDetailModal(${w.id})"
+            class="bg-white rounded-3xl p-4 border border-forest-200 hover:border-forest-500 shadow-xs hover:shadow-md active:scale-[0.99] transition cursor-pointer flex items-center gap-3.5">
+            <!-- Thumbnail ảnh hoặc SVG theo chủ đề -->
+            <div class="w-16 h-16 rounded-2xl bg-forest-50 border border-forest-100 shrink-0 overflow-hidden flex items-center justify-center">
+              ${hasImage
+                ? `<img src="${w.imageData}" alt="${escapeAttr(w.vi)}" class="w-full h-full object-cover" />`
+                : getCategorySVG(w.category, 'w-9 h-9 text-forest-600')}
+            </div>
+
+            <!-- Thông tin từ -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 truncate">${escapeHTML(w.category)}</span>
+                ${hasAudio ? `<span title="Đã có bản ghi âm" class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🔊 Có âm</span>` : ''}
+              </div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-forest-800 truncate">${escapeHTML(w.gt)}</h3>
+              <p class="text-base sm:text-lg font-semibold text-gray-800 truncate">${escapeHTML(w.vi)}</p>
+            </div>
+
+            <!-- Nút phát nhanh âm thanh -->
+            <button type="button" onclick="event.stopPropagation(); quickPlayWordAudio(${w.id})"
+              aria-label="Nghe phát âm ${escapeAttr(w.gt)}"
+              class="w-12 h-12 rounded-2xl ${hasAudio ? 'bg-forest-600 text-white hover:bg-forest-700' : 'bg-forest-50 text-forest-700 hover:bg-forest-100 border border-forest-200'} flex items-center justify-center shrink-0 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+              </svg>
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function quickPlayWordAudio(id) {
+      const word = wordsList.find((w) => w.id === id);
+      if (!word) return;
+      if (word.audioData) {
+        const audio = new Audio(word.audioData);
+        audio.play().catch(() => showToast('Không thể phát tệp âm thanh này.', 'error'));
+      } else {
+        openWordDetailModal(id);
+        showToast('Từ này chưa có bản ghi âm bản địa. Bạn có thể thu âm ngay!', 'info');
+      }
+    }
+
+    /* =====================================================================
+       7. THẺ CHI TIẾT TỪ VỰNG, GHI ÂM TRỰC TIẾP & GẮN HÌNH ẢNH
+       ===================================================================== */
+    function openWordDetailModal(id) {
+      const word = wordsList.find((w) => w.id === id);
+      if (!word) return;
+      activeDetailWordId = id;
+      discardRecordedPreview();
+
+      document.getElementById('detailCategoryBadge').textContent = word.category;
+      document.getElementById('detailGieTrieng').textContent = word.gt;
+      document.getElementById('detailVietnamese').textContent = word.vi;
+      document.getElementById('detailNote').textContent = word.note && word.note.trim()
+        ? word.note
+        : 'Chưa có ghi chú phát âm thêm';
+      document.getElementById('detailFieldSentence').value = word.sentence || '';
+
+      // Ẩn hộp AI cũ
+      document.getElementById('aiExampleResultBox').classList.add('hidden');
+      document.getElementById('aiExampleList').innerHTML = '';
+
+      // Hình ảnh minh họa
+      const imgEl = document.getElementById('detailImage');
+      const svgEl = document.getElementById('detailSvgFallback');
+      const removeImgBtn = document.getElementById('removeImageBtn');
+
+      if (word.imageData) {
+        imgEl.src = word.imageData;
+        imgEl.classList.remove('hidden');
+        svgEl.classList.add('hidden');
+        removeImgBtn.disabled = false;
+        removeImgBtn.classList.remove('opacity-50');
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        svgEl.innerHTML = getCategorySVG(word.category, 'w-20 h-20 text-forest-600');
+        svgEl.classList.remove('hidden');
+        removeImgBtn.disabled = true;
+        removeImgBtn.classList.add('opacity-50');
+      }
+
+      // Âm thanh phát âm
+      updateDetailAudioUI(word);
+
+      document.getElementById('wordDetailModal').classList.remove('hidden');
+    }
+
+    function closeWordDetailModal() {
+      if (isRecording) stopAudioRecording();
+      const player = document.getElementById('detailAudioPlayer');
+      player.pause();
+      document.getElementById('wordDetailModal').classList.add('hidden');
+      activeDetailWordId = null;
+    }
+
+    function updateDetailAudioUI(word) {
+      const hasAudioBox = document.getElementById('hasAudioBox');
+      const noAudioBox = document.getElementById('noAudioBox');
+      const statusTag = document.getElementById('audioStatusTag');
+      const player = document.getElementById('detailAudioPlayer');
+
+      if (word.audioData) {
+        hasAudioBox.classList.remove('hidden');
+        noAudioBox.classList.add('hidden');
+        statusTag.textContent = '✓ Đã có bản thu';
+        statusTag.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        player.src = word.audioData;
+      } else {
+        hasAudioBox.classList.add('hidden');
+        noAudioBox.classList.remove('hidden');
+        statusTag.textContent = 'Chưa có bản thu';
+        statusTag.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        player.src = '';
+      }
+    }
+
+    function playDetailAttachedAudio() {
+      const player = document.getElementById('detailAudioPlayer');
+      if (player.src) {
+        player.currentTime = 0;
+        player.play().catch(() => showToast('Không thể phát âm thanh.', 'error'));
+      }
+    }
+
+    function speakFallbackTTS() {
+      const word = wordsList.find((w) => w.id === activeDetailWordId);
+      if (!word) return;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(word.vi);
+        utter.lang = 'vi-VN';
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      } else {
+        showToast('Trình duyệt không hỗ trợ đọc giọng máy TTS.', 'warning');
+      }
+    }
+
+    // Ghi âm trực tiếp bằng MediaRecorder API
+    async function toggleAudioRecording() {
+      if (isRecording) {
+        stopAudioRecording();
+      } else {
+        await startAudioRecording();
+      }
+    }
+
+    async function startAudioRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Trình duyệt hoặc thiết bị không hỗ trợ micro ghi âm.', 'error');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            audioChunks.push(e.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const mimeType = mediaRecorder.mimeType || 'audio/webm';
+          const blob = new Blob(audioChunks, { type: mimeType });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            pendingRecordedBase64 = reader.result;
+            const previewPlayer = document.getElementById('recordedPreviewPlayer');
+            previewPlayer.src = pendingRecordedBase64;
+            document.getElementById('recordedDurationText').textContent = formatSeconds(recordingSeconds);
+            document.getElementById('recordingPreviewBox').classList.remove('hidden');
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recordingSeconds = 0;
+
+        const btn = document.getElementById('recordToggleBtn');
+        const icon = document.getElementById('recordBtnIcon');
+        const label = document.getElementById('recordBtnLabel');
+        btn.className = 'py-3 px-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-sm transition';
+        icon.className = 'w-3.5 h-3.5 rounded-xs bg-white recording-pulse';
+        label.textContent = 'Dừng ghi âm (00:00)';
+
+        recordingTimer = setInterval(() => {
+          recordingSeconds++;
+          label.textContent = `Dừng ghi âm (${formatSeconds(recordingSeconds)})`;
+          if (recordingSeconds >= 60) {
+            stopAudioRecording();
+          }
+        }, 1000);
+      } catch (err) {
+        showToast('Vui lòng cấp quyền truy cập Micro để ghi âm.', 'error');
+      }
+    }
+
+    function stopAudioRecording() {
+      if (mediaRecorder && isRecording) {
+        mediaRecorder.stop();
+      }
+      isRecording = false;
+      clearInterval(recordingTimer);
+
+      const btn = document.getElementById('recordToggleBtn');
+      const icon = document.getElementById('recordBtnIcon');
+      const label = document.getElementById('recordBtnLabel');
+      btn.className = 'py-3 px-4 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-sm transition';
+      icon.className = 'w-3.5 h-3.5 rounded-full bg-red-400';
+      label.textContent = 'Ghi âm giọng đọc';
+    }
+
+    function discardRecordedPreview() {
+      pendingRecordedBase64 = null;
+      const box = document.getElementById('recordingPreviewBox');
+      if (box) box.classList.add('hidden');
+      const p = document.getElementById('recordedPreviewPlayer');
+      if (p) p.src = '';
+    }
+
+    async function saveRecordedAudioToWord() {
+      if (!pendingRecordedBase64 || activeDetailWordId === null) return;
+      const word = wordsList.find((w) => w.id === activeDetailWordId);
+      if (!word) return;
+
+      word.audioData = pendingRecordedBase64;
+      await dbPutWord(word);
+      discardRecordedPreview();
+      updateDetailAudioUI(word);
+      refreshAllViews();
+      showToast('Đã lưu bản ghi âm bản địa vào từ điển!', 'success');
+    }
+
+    // Tải file âm thanh có sẵn
+    function handleAudioFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file || activeDetailWordId === null) return;
+
+      if (file.size > 8 * 1024 * 1024) {
+        showToast('File âm thanh quá lớn (vui lòng chọn file dưới 8MB).', 'warning');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const word = wordsList.find((w) => w.id === activeDetailWordId);
+        if (!word) return;
+        word.audioData = reader.result;
+        await dbPutWord(word);
+        updateDetailAudioUI(word);
+        refreshAllViews();
+        showToast('Đã gắn tệp âm thanh phát âm thành công!', 'success');
+        event.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deleteAttachedAudio() {
+      openConfirmModal(
+        'Xóa bản ghi âm',
+        'Bạn có chắc muốn xóa bản ghi âm phát âm của từ này không?',
+        async () => {
+          const word = wordsList.find((w) => w.id === activeDetailWordId);
+          if (!word) return;
+          word.audioData = null;
+          await dbPutWord(word);
+          updateDetailAudioUI(word);
+          refreshAllViews();
+          showToast('Đã xóa bản ghi âm.', 'info');
+        }
+      );
+    }
+
+    // Xử lý tải lên và nén hình ảnh minh họa qua Canvas
+    function handleImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file || activeDetailWordId === null) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxDim = 480;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          const word = wordsList.find((w) => w.id === activeDetailWordId);
+          if (!word) return;
+
+          word.imageData = compressedDataUrl;
+          await dbPutWord(word);
+          openWordDetailModal(word.id);
+          refreshAllViews();
+          showToast('Đã lưu hình ảnh minh họa!', 'success');
+          event.target.value = '';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function removeWordImage() {
+      if (activeDetailWordId === null) return;
+      const word = wordsList.find((w) => w.id === activeDetailWordId);
+      if (!word || !word.imageData) return;
+
+      word.imageData = null;
+      await dbPutWord(word);
+      openWordDetailModal(word.id);
+      refreshAllViews();
+      showToast('Đã gỡ hình ảnh minh họa.', 'info');
+    }
+
+    async function saveFieldSentence() {
+      if (activeDetailWordId === null) return;
+      const word = wordsList.find((w) => w.id === activeDetailWordId);
+      if (!word) return;
+      word.sentence = document.getElementById('detailFieldSentence').value.trim();
+      await dbPutWord(word);
+      showToast('Đã lưu ghi chép câu ví dụ!', 'success');
+    }
+
+    /* =====================================================================
+       8. THÊM, SỬA, XÓA TỪ VỰNG
+       ===================================================================== */
+    function populateCategoryDatalist() {
+      const datalist = document.getElementById('categoryDatalist');
+      const cats = getUniqueCategories();
+      datalist.innerHTML = cats.map((c) => `<option value="${escapeAttr(c)}"></option>`).join('');
+    }
+
+    function openAddWordModal(prefillVi = '') {
+      populateCategoryDatalist();
+      document.getElementById('wordFormTitle').textContent = 'Thêm từ vựng mới';
+      document.getElementById('formWordId').value = '';
+      document.getElementById('formVietnamese').value = prefillVi;
+      document.getElementById('formGieTrieng').value = '';
+      document.getElementById('formCategory').value = selectedCategory !== 'Tất cả' ? selectedCategory : 'Gia đình';
+      document.getElementById('formNote').value = '';
+      document.getElementById('aiCategoryHint').classList.add('hidden');
+      document.getElementById('wordFormModal').classList.remove('hidden');
+    }
+
+    function openAddWordModalWithQuery() {
+      openAddWordModal(searchQuery.trim());
+    }
+
+    function openEditCurrentWord() {
+      const word = wordsList.find((w) => w.id === activeDetailWordId);
+      if (!word) return;
+      populateCategoryDatalist();
+      document.getElementById('wordFormTitle').textContent = 'Chỉnh sửa từ vựng';
+      document.getElementById('formWordId').value = word.id;
+      document.getElementById('formVietnamese').value = word.vi;
+      document.getElementById('formGieTrieng').value = word.gt;
+      document.getElementById('formCategory').value = word.category;
+      document.getElementById('formNote').value = word.note || '';
+      document.getElementById('aiCategoryHint').classList.add('hidden');
+      document.getElementById('wordFormModal').classList.remove('hidden');
+    }
+
+    function closeWordFormModal() {
+      document.getElementById('wordFormModal').classList.add('hidden');
+    }
+
+    async function submitWordForm(event) {
+      event.preventDefault();
+      const idRaw = document.getElementById('formWordId').value;
+      const vi = document.getElementById('formVietnamese').value.trim();
+      const gt = document.getElementById('formGieTrieng').value.trim();
+      const category = document.getElementById('formCategory').value.trim() || 'Chủ đề khác';
+      const note = document.getElementById('formNote').value.trim();
+
+      if (!vi || !gt) {
+        showToast('Vui lòng nhập đầy đủ từ tiếng Việt và tiếng Giẻ Triêng.', 'warning');
+        return;
+      }
+
+      if (idRaw) {
+        const id = Number(idRaw);
+        const existing = wordsList.find((w) => w.id === id);
+        if (existing) {
+          existing.vi = vi;
+          existing.gt = gt;
+          existing.category = category;
+          existing.note = note;
+          await dbPutWord(existing);
+          closeWordFormModal();
+          if (activeDetailWordId === id) openWordDetailModal(id);
+          refreshAllViews();
+          showToast('Đã cập nhật từ vựng!', 'success');
+        }
+      } else {
+        const maxId = wordsList.reduce((max, item) => Math.max(max, item.id), 0);
+        const newWord = {
+          id: maxId + 1,
+          category,
+          vi,
+          gt,
+          note,
+          sentence: '',
+          audioData: null,
+          imageData: null
+        };
+        wordsList.push(newWord);
+        await dbPutWord(newWord);
+        closeWordFormModal();
+        refreshAllViews();
+        showToast(`Đã thêm từ "${vi} – ${gt}"!`, 'success');
+      }
+    }
+
+    function confirmDeleteCurrentWord() {
+      const word = wordsList.find((w) => w.id === activeDetailWordId);
+      if (!word) return;
+      openConfirmModal(
+        'Xóa từ vựng',
+        `Bạn có chắc muốn xóa từ "${word.vi} – ${word.gt}" khỏi từ điển không?`,
+        async () => {
+          const delId = word.id;
+          wordsList = wordsList.filter((w) => w.id !== delId);
+          await dbDeleteWord(delId);
+          closeWordDetailModal();
+          refreshAllViews();
+          showToast('Đã xóa từ vựng khỏi từ điển.', 'info');
+        }
+      );
+    }
+
+    /* =====================================================================
+       9. NHẬP & XUẤT EXCEL / CSV
+       ===================================================================== */
+    function exportToExcel() {
+      const rows = wordsList.map((w, index) => ({
+        'STT': index + 1,
+        'Chủ đề': w.category,
+        'Tiếng Việt': w.vi,
+        'Tiếng Giẻ Triêng': w.gt,
+        'Ghi chú phát âm': [w.note, w.sentence].filter(Boolean).join(' | ')
+      }));
+
+      if (typeof XLSX !== 'undefined') {
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+        worksheet['!cols'] = [
+          { wch: 6 },
+          { wch: 16 },
+          { wch: 22 },
+          { wch: 28 },
+          { wch: 36 }
+        ];
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'TuDien_Viet_GieTrieng');
+        XLSX.writeFile(workbook, 'Tu_dien_Viet_Gie_Trieng.xlsx');
+        showToast('Đã xuất file Excel (.xlsx) thành công!', 'success');
+      } else {
+        showToast('Đang ngoại tuyến chưa tải thư viện Excel, tự động xuất sang CSV chuẩn UTF-8...', 'warning');
+        exportToCSV();
+      }
+    }
+
+    function exportToCSV() {
+      const headers = ['STT', 'Chủ đề', 'Tiếng Việt', 'Tiếng Giẻ Triêng', 'Ghi chú phát âm'];
+      const lines = [headers.join(',')];
+
+      wordsList.forEach((w, idx) => {
+        const noteCombined = [w.note, w.sentence].filter(Boolean).join(' | ');
+        const cols = [
+          idx + 1,
+          csvEscape(w.category),
+          csvEscape(w.vi),
+          csvEscape(w.gt),
+          csvEscape(noteCombined)
+        ];
+        lines.push(cols.join(','));
+      });
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Tu_dien_Viet_Gie_Trieng.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất tệp CSV thành công!', 'success');
+    }
+
+    function csvEscape(val) {
+      const s = String(val || '');
+      if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'merge';
+      const fileName = file.name.toLowerCase();
+
+      if (fileName.endsWith('.csv')) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const text = e.target.result;
+          const rows = parseCSVToMatrix(text);
+          await processImportedMatrix(rows, mode);
+          event.target.value = '';
+        };
+        reader.readAsText(file, 'UTF-8');
+      } else {
+        if (typeof XLSX === 'undefined') {
+          showToast('Bạn đang ngoại tuyến và trình duyệt chưa lưu bộ đọc .xlsx. Vui lòng dùng tệp .csv hoặc kết nối mạng.', 'error');
+          event.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+            await processImportedMatrix(matrix, mode);
+          } catch (err) {
+            showToast('Không thể đọc tệp Excel này. Vui lòng kiểm tra lại định dạng.', 'error');
+          }
+          event.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+      }
+    }
+
+    function parseCSVToMatrix(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const lines = clean.split(/\r?\n/).filter((l) => l.trim() !== '');
+      return lines.map((line) => {
+        const result = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            result.push(cur);
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        result.push(cur);
+        return result;
+      });
+    }
+
+    async function processImportedMatrix(matrix, mode) {
+      if (!matrix || matrix.length === 0) {
+        showToast('Tệp không có dữ liệu.', 'warning');
+        return;
+      }
+
+      // Tìm dòng tiêu đề chứa "Tiếng Việt" và "Tiếng Giẻ Triêng" (bỏ qua các dòng tiêu đề hành chính phía trên)
+      let headerRowIndex = -1;
+      let colCat = 1;
+      let colVi = 2;
+      let colGt = 3;
+      let colNote = 4;
+
+      for (let r = 0; r < Math.min(matrix.length, 25); r++) {
+        const rowNorm = matrix[r].map((cell) => normalizeText(cell));
+        const viIdx = rowNorm.findIndex((c) => c.includes('tieng viet'));
+        const gtIdx = rowNorm.findIndex((c) => c.includes('gie trieng'));
+        if (viIdx !== -1 && gtIdx !== -1) {
+          headerRowIndex = r;
+          colVi = viIdx;
+          colGt = gtIdx;
+          const catIdx = rowNorm.findIndex((c) => c.includes('chu de'));
+          const noteIdx = rowNorm.findIndex((c) => c.includes('ghi chu') || c.includes('phat am'));
+          if (catIdx !== -1) colCat = catIdx;
+          if (noteIdx !== -1) colNote = noteIdx;
+          break;
+        }
+      }
+
+      const startRow = headerRowIndex !== -1 ? headerRowIndex + 1 : 0;
+      const parsedItems = [];
+
+      for (let r = startRow; r < matrix.length; r++) {
+        const row = matrix[r];
+        if (!row || row.length === 0) continue;
+        const vi = String(row[colVi] || '').trim();
+        const gt = String(row[colGt] || '').trim();
+        const cat = String(row[colCat] || '').trim() || 'Chủ đề chung';
+        const note = String(row[colNote] || '').trim();
+
+        // Bỏ qua các dòng trống hoặc dòng ghi chú cuối phiếu
+        if (!vi || !gt) continue;
+        if (normalizeText(vi) === 'tieng viet') continue;
+
+        parsedItems.push({ category: cat, vi, gt, note });
+      }
+
+      if (parsedItems.length === 0) {
+        showToast('Không tìm thấy dòng từ vựng hợp lệ trong tệp.', 'warning');
+        return;
+      }
+
+      if (mode === 'replace') {
+        wordsList = parsedItems.map((item, idx) => ({
+          id: idx + 1,
+          category: item.category,
+          vi: item.vi,
+          gt: item.gt,
+          note: item.note,
+          sentence: '',
+          audioData: null,
+          imageData: null
+        }));
+        await dbReplaceAllWords(wordsList);
+        showToast(`Đã thay thế từ điển bằng ${wordsList.length} từ từ tệp!`, 'success');
+      } else {
+        let maxId = wordsList.reduce((m, w) => Math.max(m, w.id), 0);
+        let addedCount = 0;
+        let updatedCount = 0;
+
+        for (const item of parsedItems) {
+          const existing = wordsList.find(
+            (w) => normalizeText(w.vi) === normalizeText(item.vi) && normalizeText(w.gt) === normalizeText(item.gt)
+          );
+          if (existing) {
+            existing.category = item.category;
+            if (item.note) existing.note = item.note;
+            await dbPutWord(existing);
+            updatedCount++;
+          } else {
+            maxId++;
+            const newObj = {
+              id: maxId,
+              category: item.category,
+              vi: item.vi,
+              gt: item.gt,
+              note: item.note,
+              sentence: '',
+              audioData: null,
+              imageData: null
+            };
+            wordsList.push(newObj);
+            await dbPutWord(newObj);
+            addedCount++;
+          }
+        }
+        showToast(`Đã thêm ${addedCount} từ mới và cập nhật ${updatedCount} từ!`, 'success');
+      }
+
+      refreshAllViews();
+    }
+
+    function confirmResetDefaultData() {
+      openConfirmModal(
+        'Khôi phục 50 từ gốc',
+        'Thao tác này sẽ đưa từ điển về đúng 50 từ vựng chuẩn ban đầu và xóa các bản ghi âm/ảnh đã gắn. Bạn có chắc chắn không?',
+        async () => {
+          wordsList = JSON.parse(JSON.stringify(DEFAULT_WORDS));
+          await dbReplaceAllWords(wordsList);
+          masteredIds.clear();
+          localStorage.removeItem(STORAGE_MASTERED_KEY);
+          selectedCategory = 'Tất cả';
+          refreshAllViews();
+          showToast('Đã khôi phục 50 từ vựng chuẩn ban đầu!', 'success');
+        }
+      );
+    }
+
+    /* =====================================================================
+       10. CHẾ ĐỘ HỌC TẬP: FLASHCARD & TRẮC NGHIỆM THEO CHỦ ĐỀ
+       ===================================================================== */
+    function switchLearnMode(mode) {
+      const isFc = mode === 'flashcard';
+      document.getElementById('flashcardSection').classList.toggle('hidden', !isFc);
+      document.getElementById('flashcardFrontControl').classList.toggle('hidden', !isFc);
+      document.getElementById('quizSection').classList.toggle('hidden', isFc);
+
+      const fcBtn = document.getElementById('learnModeFlashcardBtn');
+      const qzBtn = document.getElementById('learnModeQuizBtn');
+
+      if (isFc) {
+        fcBtn.className = 'py-3 px-4 rounded-2xl font-bold text-base sm:text-lg bg-forest-600 text-white shadow-sm transition flex items-center justify-center gap-2';
+        qzBtn.className = 'py-3 px-4 rounded-2xl font-bold text-base sm:text-lg text-forest-800 hover:bg-forest-50 transition flex items-center justify-center gap-2';
+        initFlashcardDeck();
+      } else {
+        qzBtn.className = 'py-3 px-4 rounded-2xl font-bold text-base sm:text-lg bg-forest-600 text-white shadow-sm transition flex items-center justify-center gap-2';
+        fcBtn.className = 'py-3 px-4 rounded-2xl font-bold text-base sm:text-lg text-forest-800 hover:bg-forest-50 transition flex items-center justify-center gap-2';
+        startQuiz();
+      }
+    }
+
+    function populateLearnCategories() {
+      const select = document.getElementById('learnCategorySelect');
+      const prevVal = select.value;
+      const cats = ['Tất cả', ...getUniqueCategories()];
+      select.innerHTML = cats.map((c) => {
+        const count = c === 'Tất cả' ? wordsList.length : wordsList.filter((w) => w.category === c).length;
+        return `<option value="${escapeAttr(c)}">${escapeHTML(c)} (${count} từ)</option>`;
+      }).join('');
+
+      if (cats.includes(prevVal)) {
+        select.value = prevVal;
+      }
+    }
+
+    function onLearnCategoryChange() {
+      const isFlashcardVisible = !document.getElementById('flashcardSection').classList.contains('hidden');
+      if (isFlashcardVisible) {
+        initFlashcardDeck();
+      } else {
+        startQuiz();
+      }
+    }
+
+    // --- FLASHCARD ---
+    function initFlashcardDeck() {
+      const cat = document.getElementById('learnCategorySelect').value || 'Tất cả';
+      fcDeck = cat === 'Tất cả' ? [...wordsList] : wordsList.filter((w) => w.category === cat);
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const inner = document.getElementById('flashcardInner');
+      inner.classList.remove('rotate-y-180');
+      fcFlipped = false;
+
+      if (fcDeck.length === 0) {
+        document.getElementById('fcIndexDisplay').textContent = '0';
+        document.getElementById('fcTotalDisplay').textContent = '0';
+        document.getElementById('fcFrontWord').textContent = 'Chưa có từ';
+        return;
+      }
+
+      const word = fcDeck[fcIndex];
+      const frontMode = document.getElementById('flashcardFrontSelect').value; // 'vi' | 'gt'
+      const masteredInDeck = fcDeck.filter((w) => masteredIds.has(w.id)).length;
+
+      document.getElementById('fcIndexDisplay').textContent = fcIndex + 1;
+      document.getElementById('fcTotalDisplay').textContent = fcDeck.length;
+      document.getElementById('fcMasteredCount').textContent = `${masteredInDeck}/${fcDeck.length}`;
+      document.getElementById('fcCategoryLabel').textContent = word.category;
+
+      const statusBadge = document.getElementById('fcStatusBadge');
+      if (masteredIds.has(word.id)) {
+        statusBadge.textContent = '✓ Đã thuộc';
+        statusBadge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+      } else {
+        statusBadge.textContent = 'Đang học';
+        statusBadge.className = 'px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-bold';
+      }
+
+      const imgWrap = document.getElementById('fcFrontImageWrap');
+      const imgEl = document.getElementById('fcFrontImage');
+      if (word.imageData) {
+        imgEl.src = word.imageData;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+
+      if (frontMode === 'vi') {
+        document.getElementById('fcFrontBadge').textContent = 'Tiếng Việt';
+        document.getElementById('fcFrontWord').textContent = word.vi;
+        document.getElementById('fcFrontSub').textContent = `Chủ đề: ${word.category}`;
+
+        document.getElementById('fcBackBadge').textContent = 'Tiếng Giẻ Triêng';
+        document.getElementById('fcBackWord').textContent = word.gt;
+        document.getElementById('fcBackSub').textContent = `Nghĩa tiếng Việt: ${word.vi}`;
+      } else {
+        document.getElementById('fcFrontBadge').textContent = 'Tiếng Giẻ Triêng';
+        document.getElementById('fcFrontWord').textContent = word.gt;
+        document.getElementById('fcFrontSub').textContent = `Chủ đề: ${word.category}`;
+
+        document.getElementById('fcBackBadge').textContent = 'Tiếng Việt';
+        document.getElementById('fcBackWord').textContent = word.vi;
+        document.getElementById('fcBackSub').textContent = `Tiếng Giẻ Triêng: ${word.gt}`;
+      }
+
+      document.getElementById('fcBackNote').textContent = word.note ? `Ghi chú: ${word.note}` : '';
+    }
+
+    function flipFlashcard() {
+      if (fcDeck.length === 0) return;
+      fcFlipped = !fcFlipped;
+      document.getElementById('flashcardInner').classList.toggle('rotate-y-180', fcFlipped);
+    }
+
+    function playCurrentFlashcardAudio() {
+      if (fcDeck.length === 0) return;
+      const word = fcDeck[fcIndex];
+      if (word.audioData) {
+        new Audio(word.audioData).play().catch(() => {});
+      } else {
+        showToast('Từ này chưa có bản ghi âm bản địa.', 'info');
+      }
+    }
+
+    function markFlashcard(isMastered) {
+      if (fcDeck.length === 0) return;
+      const word = fcDeck[fcIndex];
+      if (isMastered) {
+        masteredIds.add(word.id);
+      } else {
+        masteredIds.delete(word.id);
+      }
+      localStorage.setItem(STORAGE_MASTERED_KEY, JSON.stringify(Array.from(masteredIds)));
+      nextFlashcard();
+    }
+
+    function nextFlashcard() {
+      if (fcDeck.length === 0) return;
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (fcDeck.length === 0) return;
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function resetMasteredProgress() {
+      masteredIds.clear();
+      localStorage.removeItem(STORAGE_MASTERED_KEY);
+      renderFlashcard();
+      showToast('Đã đặt lại tiến độ học tập.', 'info');
+    }
+
+    // --- TRẮC NGHIỆM NHỎ (QUIZ) ---
+    function startQuiz() {
+      const cat = document.getElementById('learnCategorySelect').value || 'Tất cả';
+      const pool = cat === 'Tất cả' ? [...wordsList] : wordsList.filter((w) => w.category === cat);
+
+      if (pool.length < 4) {
+        showToast('Chủ đề này cần ít nhất 4 từ để tạo trắc nghiệm. Đang dùng toàn bộ từ điển.', 'info');
+        pool.splice(0, pool.length, ...wordsList);
+      }
+
+      const shuffled = shuffleArray([...pool]).slice(0, Math.min(10, pool.length));
+      quizQuestions = shuffled.map((targetWord, idx) => {
+        const askViToGt = idx % 2 === 0; // Xen kẽ hỏi Việt -> Giẻ Triêng và Giẻ Triêng -> Việt
+        const distractors = shuffleArray(
+          wordsList.filter((w) => w.id !== targetWord.id && (askViToGt ? w.gt !== targetWord.gt : w.vi !== targetWord.vi))
+        ).slice(0, 3);
+
+        const options = shuffleArray([targetWord, ...distractors]);
+        return {
+          targetWord,
+          askViToGt,
+          options
+        };
+      });
+
+      quizCurrentIndex = 0;
+      quizScore = 0;
+      document.getElementById('quizActiveCard').classList.remove('hidden');
+      document.getElementById('quizSummaryCard').classList.add('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const q = quizQuestions[quizCurrentIndex];
+      document.getElementById('quizCurrentNum').textContent = quizCurrentIndex + 1;
+      document.getElementById('quizTotalNum').textContent = quizQuestions.length;
+      document.getElementById('quizScoreNum').textContent = quizScore;
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+
+      const audioBtn = document.getElementById('quizAudioBtn');
+      audioBtn.classList.toggle('hidden', !q.targetWord.audioData);
+
+      if (q.askViToGt) {
+        document.getElementById('quizPromptLabel').textContent = 'Từ tiếng Giẻ Triêng nào có nghĩa là:';
+        document.getElementById('quizQuestionWord').textContent = q.targetWord.vi;
+      } else {
+        document.getElementById('quizPromptLabel').textContent = 'Từ tiếng Giẻ Triêng dưới đây nghĩa tiếng Việt là gì?';
+        document.getElementById('quizQuestionWord').textContent = q.targetWord.gt;
+      }
+
+      const container = document.getElementById('quizOptionsContainer');
+      const labels = ['A', 'B', 'C', 'D'];
+      container.innerHTML = q.options.map((opt, idx) => {
+        const text = q.askViToGt ? opt.gt : opt.vi;
+        return `
+          <button type="button" onclick="selectQuizOption(${opt.id}, this)"
+            data-word-id="${opt.id}"
+            class="quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-forest-200 bg-forest-50/60 hover:bg-forest-100 font-bold text-lg text-gray-900 flex items-center gap-3 transition">
+            <span class="w-9 h-9 rounded-xl bg-white border border-forest-300 text-forest-800 flex items-center justify-center font-extrabold shrink-0">${labels[idx]}</span>
+            <span class="break-words">${escapeHTML(text)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function playQuizQuestionAudio() {
+      const q = quizQuestions[quizCurrentIndex];
+      if (q && q.targetWord.audioData) {
+        new Audio(q.targetWord.audioData).play().catch(() => {});
+      }
+    }
+
+    function selectQuizOption(chosenId, btnEl) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = quizQuestions[quizCurrentIndex];
+      const isCorrect = chosenId === q.targetWord.id;
+      const feedbackBox = document.getElementById('quizFeedbackBox');
+      const feedbackText = document.getElementById('quizFeedbackText');
+
+      document.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
+        const wId = Number(btn.getAttribute('data-word-id'));
+        btn.disabled = true;
+        if (wId === q.targetWord.id) {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-100 font-extrabold text-lg text-emerald-950 flex items-center gap-3';
+        } else if (wId === chosenId && !isCorrect) {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-red-500 bg-red-100 font-bold text-lg text-red-900 flex items-center gap-3';
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      if (isCorrect) {
+        quizScore++;
+        document.getElementById('quizScoreNum').textContent = quizScore;
+        feedbackBox.className = 'rounded-2xl p-4 text-base font-bold flex items-center justify-between gap-3 bg-emerald-100 text-emerald-900 border border-emerald-300';
+        feedbackText.textContent = `🎉 Chính xác! ${q.targetWord.vi} = ${q.targetWord.gt}`;
+        playFeedbackBeep(true);
+      } else {
+        feedbackBox.className = 'rounded-2xl p-4 text-base font-bold flex items-center justify-between gap-3 bg-red-100 text-red-900 border border-red-300';
+        feedbackText.textContent = `❌ Chưa đúng. Đáp án: ${q.targetWord.vi} = ${q.targetWord.gt}`;
+        playFeedbackBeep(false);
+      }
+
+      feedbackBox.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      quizCurrentIndex++;
+      if (quizCurrentIndex >= quizQuestions.length) {
+        document.getElementById('quizActiveCard').classList.add('hidden');
+        document.getElementById('quizSummaryCard').classList.remove('hidden');
+        document.getElementById('quizFinalScore').textContent = `${quizScore} / ${quizQuestions.length}`;
+        const ratio = quizScore / quizQuestions.length;
+        document.getElementById('quizFinalMessage').textContent =
+          ratio >= 0.8 ? 'Xuất sắc! Bạn ghi nhớ từ vựng Việt – Giẻ Triêng rất tốt.' :
+          ratio >= 0.5 ? 'Khá tốt! Hãy luyện thêm thẻ ghi nhớ để thuộc hết các từ nhé.' :
+          'Cố gắng lên! Bạn có thể ôn lại trong phần Thẻ ghi nhớ rồi thử lại.';
+      } else {
+        renderQuizQuestion();
+      }
+    }
+
+    function playFeedbackBeep(success) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(success ? 660 : 240, ctx.currentTime);
+        if (success) {
+          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1);
+        }
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       11. TÍCH HỢP GEMINI API (CÓ DỰ PHÒNG OFFLINE & RÀNG BUỘC CHỐNG BỊA ĐẶT)
+       ===================================================================== */
+    async function callGeminiWithBackoff(payload) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response');
+          return text;
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise((r) => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+
+    // 11A. AI phân loại chủ đề cho từ mới
+    async function suggestCategoryWithAI() {
+      const viWord = document.getElementById('formVietnamese').value.trim();
+      const hintEl = document.getElementById('aiCategoryHint');
+      const btn = document.getElementById('aiClassifyBtn');
+
+      if (!viWord) {
+        showToast('Vui lòng nhập từ tiếng Việt trước khi nhờ AI phân loại.', 'warning');
+        return;
+      }
+
+      const existingCategories = getUniqueCategories();
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>Đang phân tích...</span>';
+
+      try {
+        if (!navigator.onLine) throw new Error('Offline');
+
+        const systemInstruction = `Bạn là trợ lý biên soạn từ điển học đường Việt – Giẻ Triêng.
+Nhiệm vụ DUY NHẤT: Phân loại từ tiếng Việt vào một chủ đề phù hợp nhất.
+Ưu tiên chọn trong danh sách chủ đề hiện có: ${existingCategories.join(', ')}. Nếu không thuộc nhóm nào, gợi ý 1 tên chủ đề tiếng Việt ngắn gọn (2-3 từ).
+TUYỆT ĐỐI KHÔNG tự dịch sang tiếng Giẻ Triêng, không giải thích dài dòng, chỉ trả về duy nhất tên chủ đề.`;
+
+        const payload = {
+          contents: [{ parts: [{ text: `Từ tiếng Việt cần phân loại chủ đề: "${viWord}"` }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] }
+        };
+
+        const suggested = (await callGeminiWithBackoff(payload)).replace(/["'*.\n]/g, '').trim();
+        if (suggested) {
+          document.getElementById('formCategory').value = suggested;
+          hintEl.textContent = `✨ AI gợi ý chủ đề: "${suggested}"`;
+          hintEl.classList.remove('hidden');
+        }
+      } catch (e) {
+        // Dự phòng phân loại ngoại tuyến bằng từ khóa tiếng Việt
+        const fallbackCat = offlineClassifyVietnamese(viWord);
+        document.getElementById('formCategory').value = fallbackCat;
+        hintEl.textContent = `💡 Gợi ý chủ đề (chế độ ngoại tuyến): "${fallbackCat}"`;
+        hintEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🤖</span><span>AI phân loại chủ đề</span>';
+      }
+    }
+
+    function offlineClassifyVietnamese(vi) {
+      const n = normalizeText(vi);
+      if (/(cha|me|ong|ba|anh|chi|em|con|vo|chong|co|chu|bac|di|cau|chau)/.test(n)) return 'Gia đình';
+      if (/(dau|toc|mat|tai|mui|mieng|tay|chan|bung|lung|co|vai|nguc|tim|rang|luoi)/.test(n)) return 'Con người';
+      if (/(troi|dat|nuoc|lua|nui|rung|suoi|song|mua|gio|nang|may|trang|sao|cay|hoa|da)/.test(n)) return 'Thiên nhiên';
+      if (/(trau|bo|lon|ga|vit|cho|meo|voi|khi|ca|chim|ran|ech|cua|tom|ong|buom)/.test(n)) return 'Động vật';
+      if (/(truong|lop|thay|co|hoc sinh|sach|vo|but|ban|ghe|bang|phan|thuoc|cap)/.test(n)) return 'Trường học';
+      return 'Đời sống';
+    }
+
+    // 11B. AI gợi ý câu ví dụ tiếng Việt (TUYỆT ĐỐI KHÔNG TỰ DỊCH SANG GIẺ TRIÊNG)
+    async function generateAIExamplesForDetail() {
+      const word = wordsList.find((w) => w.id === activeDetailWordId);
+      if (!word) return;
+
+      const btn = document.getElementById('aiExampleBtn');
+      const resultBox = document.getElementById('aiExampleResultBox');
+      const listEl = document.getElementById('aiExampleList');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>Đang tạo gợi ý...</span>';
+
+      try {
+        if (!navigator.onLine) throw new Error('Offline');
+
+        const systemInstruction = `Bạn là trợ lý sư phạm hỗ trợ giáo viên và học sinh vùng đồng bào Giẻ Triêng.
+NGUYÊN TẮC BẮT BUỘC:
+1. Chỉ viết đúng 2 câu ví dụ giao tiếp bằng TIẾNG VIỆT đơn giản, tự nhiên, gần gũi với đời sống buôn làng hoặc trường học có chứa từ tiếng Việt được cung cấp.
+2. TUYỆT ĐỐI KHÔNG tự dịch sang tiếng Giẻ Triêng, KHÔNG tự tạo hay đoán cách phát âm tiếng Giẻ Triêng.
+3. Định dạng trả về: 2 dòng gạch đầu dòng bằng tiếng Việt, kèm lời nhắc ngắn để người dùng hỏi người bản địa cách nói tương ứng.`;
+
+        const payload = {
+          contents: [{
+            parts: [{
+              text: `Hãy tạo 2 câu ví dụ tiếng Việt đơn giản chứa từ "${word.vi}" (thuộc chủ đề "${word.category}") để làm mẫu phỏng vấn người bản địa Giẻ Triêng.`
+            }]
+          }],
+          systemInstruction: { parts: [{ text: systemInstruction }] }
+        };
+
+        const aiText = await callGeminiWithBackoff(payload);
+        const lines = aiText.split('\n').map((l) => l.trim()).filter(Boolean);
+        listEl.innerHTML = lines.map((line) => `<p class="leading-relaxed">${escapeHTML(line)}</p>`).join('');
+        resultBox.classList.remove('hidden');
+      } catch (e) {
+        // Mẫu câu tiếng Việt dự phòng khi ngoại tuyến
+        const templates = buildOfflineVietnameseExamples(word.vi, word.category);
+        listEl.innerHTML = templates.map((line) => `<p class="leading-relaxed">• ${escapeHTML(line)}</p>`).join('') +
+          `<p class="text-xs text-forest-700 italic pt-1">(Gợi ý mẫu tiếng Việt ngoại tuyến — Hãy hỏi người bản địa để ghi âm câu tiếng Giẻ Triêng tương ứng)</p>`;
+        resultBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🤖</span><span>AI gợi ý câu ví dụ tiếng Việt</span>';
+      }
+    }
+
+    function buildOfflineVietnameseExamples(vi, category) {
+      const w = vi.toLowerCase();
+      if (category === 'Gia đình') {
+        return [
+          `Hôm nay ${w} của em đi làm nương từ sáng sớm.`,
+          `Em rất yêu thương và vâng lời ${w} trong gia đình.`
+        ];
+      }
+      if (category === 'Con người') {
+        return [
+          `Chúng ta cần giữ gìn ${w} sạch sẽ mỗi ngày.`,
+          `Bạn ấy chỉ vào ${w} và đọc to từ vựng.`
+        ];
+      }
+      if (category === 'Thiên nhiên') {
+        return [
+          `Quê hương em có ${w} rất đẹp và trong lành.`,
+          `Mọi người cùng nhau bảo vệ ${w} xanh sạch.`
+        ];
+      }
+      if (category === 'Động vật') {
+        return [
+          `Nhà bác em có nuôi một con ${w} rất khỏe mạnh.`,
+          `Con ${w} đang tìm thức ăn ở ngoài sân.`
+        ];
+      }
+      if (category === 'Trường học') {
+        return [
+          `Em mang theo ${w} khi đến lớp học mỗi ngày.`,
+          `Cô giáo hướng dẫn cả lớp dùng ${w} đúng cách.`
+        ];
+      }
+      return [
+        `Trong câu giao tiếp hằng ngày, người ta thường nhắc đến "${w}".`,
+        `Em đang học cách đặt câu với từ "${w}".`
+      ];
+    }
+
+    /* =====================================================================
+       12. BIỂU TƯỢNG SVG MINH HỌA THEO CHỦ ĐỀ & TIỆN ÍCH CHUNG
+       ===================================================================== */
+    function getCategorySVG(category, cls = 'w-10 h-10 text-forest-600') {
+      const norm = normalizeText(category);
+      if (norm.includes('gia dinh')) {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+        </svg>`;
+      }
+      if (norm.includes('con nguoi')) {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+        </svg>`;
+      }
+      if (norm.includes('thien nhien')) {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+        </svg>`;
+      }
+      if (norm.includes('dong vat')) {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.5 0-7.5-2.5-7.5-5.5 0-2.2 1.8-4 4-4h7c2.2 0 4 1.8 4 4 0 3-3 5.5-7.5 5.5zM7.5 8.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm9 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM10.5 6.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm3 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+        </svg>`;
+      }
+      if (norm.includes('truong hoc')) {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+        </svg>`;
+      }
+      return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+      </svg>`;
+    }
+
+    // Hộp thoại xác nhận tùy chỉnh
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const btn = document.getElementById('confirmModalActionBtn');
+      btn.onclick = async () => {
+        closeConfirmModal();
+        await onConfirm();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    // Thông báo Toast
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-forest-700 text-white border-forest-500',
+        error: 'bg-red-700 text-white border-red-500',
+        warning: 'bg-amber-700 text-white border-amber-500',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto max-w-md w-full px-4 py-3 rounded-2xl border shadow-lg text-sm sm:text-base font-semibold text-center transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function formatSeconds(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
